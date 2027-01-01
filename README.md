@@ -47,7 +47,13 @@ docker run --rm -p 3000:3000 -v /path/to/extracted:/extracted:ro -v ms2se-data:/
 
 Then open http://localhost:3000. The first start builds the indexes into `/data`.
 
-Pushing a git tag makes CI publish the image to `ghcr.io/oppossome/ms2-scene-editor`, tagged with the tag name and `latest`, after the checks pass.
+Prebuilt images for amd64 and arm64 are at `ghcr.io/oppossome/ms2-scene-editor`. Pushing a tag like `v1.2.3` publishes a release.
+
+| Image tag | What you get                           |
+| --------- | -------------------------------------- |
+| `:latest` | The newest release                     |
+| `:1.2`    | Only fixes for that version            |
+| `:edge`   | The current state of the `main` branch |
 
 ## Documentation
 
