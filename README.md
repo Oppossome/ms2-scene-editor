@@ -47,6 +47,8 @@ docker run --rm -p 3000:3000 -v /path/to/extracted:/extracted:ro -v ms2se-data:/
 
 Then open http://localhost:3000. The first start builds the indexes into `/data`.
 
+Pushing a git tag makes CI publish the image to `ghcr.io/oppossome/ms2-scene-editor`, tagged with the tag name and `latest`, after the checks pass.
+
 ## Documentation
 
 Maps insert as editable groups of props, with a **Lighting** child for the painted backdrop and distance fog. Select props directly to move, hide, delete or export them; compatible static props remain instanced. The first visible Lighting entity in tree order controls the scene environment, beneath the View menu overrides.

@@ -30,6 +30,8 @@ docker build -t ms2sceneeditor .
 docker run --rm -p 3000:3000 -v /path/to/extracted:/extracted:ro -v ms2se-data:/data ms2sceneeditor   # http://localhost:3000
 ```
 
+Pushing a git tag makes CI publish the image to `ghcr.io/oppossome/ms2-scene-editor`, tagged with the tag name and `latest`, after the checks pass.
+
 The first start builds the indexes from the mounted files into `/data` (about a minute; the first animation list takes a little longer), later starts skip that; set `REINDEX=1` to rebuild after the files change. The container runs as the unprivileged `node` user, so a bind-mounted `/data` must be writable by it (`--user` sets another). `PORT` (3000) and `HOST` (0.0.0.0) can be set, and `MS2_EXTRACTED` / `MS2_DATA` move the two folders. There is no login, so keep the port on your own machine or network: the app serves the game's copyrighted files.
 
 The app is a single page, the studio, served at `/`.
