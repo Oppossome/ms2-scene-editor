@@ -12,12 +12,15 @@
 # The first start builds the search indexes from the mounted files into /data (a minute or two); keep a volume there so
 # later starts skip it. Set REINDEX=1 to rebuild them.
 
-FROM node:24-slim AS build
+# The build runs on the build machine's own platform: its output has no native code, so nothing needs emulation.
+FROM --platform=$BUILDPLATFORM node:24-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
-RUN npm run build && npm prune --omit=dev
+RUN npm run build && npm prune --omit=dev && mkdir -p /out/data /out/extracted
+
+# Nothing is RUN here, which would need emulation for other platforms.
 
 FROM node:24-slim
 ENV NODE_ENV=production \
@@ -31,10 +34,11 @@ COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/build ./build
 # The index builder runs on the first start (Node strips its TypeScript itself, so no extra tooling is needed).
 COPY scripts ./scripts
-COPY docker-entrypoint.sh ./
+COPY --chmod=755 docker-entrypoint.sh ./
 
 # /data holds the indexes and caches the app writes, so it must be writable by the user the container runs as.
-RUN mkdir /data /extracted && chown node:node /data && chmod +x docker-entrypoint.sh
+COPY --from=build --chown=node:node /out/data /data
+COPY --from=build /out/extracted /extracted
 VOLUME /data
 USER node
 EXPOSE 3000
